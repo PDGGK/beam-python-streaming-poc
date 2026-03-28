@@ -666,8 +666,8 @@ class _GrowthTracker(RestrictionTracker, Generic[OutputT]):
         polling: _PollingGrowthState = self._state
 
         if polling.is_outputting:
-            # Case 2: mid-output -- primary gets unclaimed pending as
-            # NonPolling, residual continues Polling.
+            # Case 2: mid-output -- primary gets claimed prefix as
+            # NonPolling, residual continues Polling with unclaimed items.
             split_point = self._claimed_index + 1
             primary = _NonPollingGrowthState(
                 pending=list(polling.pending[:split_point]),
