@@ -1,0 +1,12 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "beam-streaming-poc"
+version = "0.1.0"
+requires-python = ">=3.9"
+dependencies = ["apache-beam>=2.60.0"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.0", "mmh3>=4.0"]
