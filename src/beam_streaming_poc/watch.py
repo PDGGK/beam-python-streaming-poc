@@ -673,11 +673,11 @@ class _GrowthTracker(RestrictionTracker, Generic[OutputT]):
                 pending=list(polling.pending[:split_point]),
             )
             residual = _PollingGrowthState(
-                pending=[],
+                pending=list(polling.pending[split_point:]),
                 completed=set(polling.completed),  # copy
                 termination_state=copy.deepcopy(polling.termination_state),
                 poll_watermark=polling.poll_watermark,
-                is_outputting=False,
+                is_outputting=bool(polling.pending[split_point:]),
             )
             self._state = primary
             self._done = (self._claimed_index + 1 >= len(primary.pending))
@@ -871,10 +871,10 @@ if BEAM_AVAILABLE:
                     yield value
                 tracker._current_outputs.clear()
 
-            # If the restriction is still polling, resume later
-            if isinstance(
-                tracker.current_restriction(), _PollingGrowthState
-            ):
+            # If the restriction is still polling and not terminated, resume later
+            if (isinstance(tracker.current_restriction(), _PollingGrowthState)
+                    and not tracker._done):
                 return ProcessContinuation.resume(
                     resume_delay=self._poll_interval
                 )
+            # Otherwise: terminated or NonPolling — stop

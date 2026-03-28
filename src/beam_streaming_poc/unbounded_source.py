@@ -616,14 +616,17 @@ if _BEAM_AVAILABLE:
 
             out = [None]
             while restriction_tracker.try_claim(out):
-                if out[0] is not None:
-                    val: _UnboundedSourceValue = out[0]
-                    wm_ts = _datetime_to_timestamp(val.watermark)
-                    watermark_estimator.set_watermark(wm_ts)
-                    elem_ts = _datetime_to_timestamp(val.timestamp)
-                    yield TimestampedValue(
-                        (val.value, val.record_id), elem_ts
-                    )
+                if out[0] is None:
+                    # advance() returned False — no data right now.
+                    # Break out and return resume() to let the runner re-invoke.
+                    break
+                val: _UnboundedSourceValue = out[0]
+                wm_ts = _datetime_to_timestamp(val.watermark)
+                watermark_estimator.set_watermark(wm_ts)
+                elem_ts = _datetime_to_timestamp(val.timestamp)
+                yield TimestampedValue(
+                    (val.value, val.record_id), elem_ts
+                )
                 out = [None]
 
             current_restriction = restriction_tracker.current_restriction()

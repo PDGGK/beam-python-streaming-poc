@@ -432,9 +432,9 @@ class TestGrowthTrackerTrySplit:
         assert isinstance(primary, _NonPollingGrowthState)
         assert len(primary.pending) == 1  # just the claimed item
 
-        # Residual continues polling
+        # Residual continues polling with unclaimed items preserved
         assert isinstance(residual, _PollingGrowthState)
-        assert residual.is_outputting is False
+        assert len(residual.pending) == 2  # unclaimed items ('b', 'c') carried over
         assert len(residual.completed) == 1
 
     def test_growth_tracker_try_split_polling_between_polls(self):
